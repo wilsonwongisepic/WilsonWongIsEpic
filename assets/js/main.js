@@ -251,4 +251,13 @@
     if (narrowQuery.addEventListener) narrowQuery.addEventListener("change", syncSticky);
     syncSticky();
   }
+
+  var stageClips = document.querySelectorAll(".clip-grid video");
+  stageClips.forEach(function (video) {
+    video.addEventListener("play", function () {
+      stageClips.forEach(function (other) {
+        if (other !== video) other.pause();
+      });
+    });
+  });
 })();
