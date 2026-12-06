@@ -11,7 +11,7 @@
   <meta property="og:title" content="About — Wilson Wong">
   <meta property="og:description" content="Real-world sales experience, delivered with energy.">
   <meta property="og:url" content="https://wilsonwongisepic.com/about.html">
-  <meta property="og:image" content="https://wilsonwongisepic.com/images/photos/portrait.webp">
+  <meta property="og:image" content="https://wilsonwongisepic.com/assets/img/speaking/wilson-portrait-smiling-2000.webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -45,7 +45,21 @@
       <div class="container">
         <div class="split">
           <figure class="portrait">
-            <img src="images/photos/portrait.webp" width="1200" height="1600" alt="Wilson Wong sitting on a café counter, smiling" loading="lazy" decoding="async">
+            <picture>
+              <source
+                type="image/webp"
+                srcset="assets/img/speaking/wilson-portrait-smiling-1000.webp 1000w, assets/img/speaking/wilson-portrait-smiling-2000.webp 2000w"
+                sizes="(max-width: 800px) 90vw, 480px">
+              <img
+                src="assets/img/speaking/wilson-portrait-smiling-1000.jpg"
+                srcset="assets/img/speaking/wilson-portrait-smiling-1000.jpg 1000w, assets/img/speaking/wilson-portrait-smiling-2000.jpg 2000w"
+                sizes="(max-width: 800px) 90vw, 480px"
+                width="1333"
+                height="2000"
+                alt="Wilson Wong seated and smiling"
+                fetchpriority="high"
+                decoding="async">
+            </picture>
           </figure>
           <div>
             <span class="eyebrow">About Wilson</span>
