@@ -201,6 +201,80 @@ test("sponsorship form posts through FormSubmit", async ({ page }) => {
   await noSidewaysScroll(page);
 });
 
+test("speaking photos render on home, speaking, and about", async ({ page }) => {
+  async function imagesOk(target) {
+    await target.evaluate(async () => {
+      const imgs = Array.from(document.querySelectorAll("main img"));
+      imgs.forEach((img) => img.scrollIntoView());
+      await Promise.all(imgs.map((img) => (img.decode ? img.decode().catch(() => {}) : Promise.resolve())));
+    });
+    const broken = await target.locator("main img").evaluateAll((imgs) =>
+      imgs
+        .filter((img) => !img.complete || img.naturalWidth === 0)
+        .map((img) => img.getAttribute("src"))
+    );
+    expect(broken).toEqual([]);
+  }
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/");
+  const homeHero = page.locator(".hero-bg img");
+  await expect(homeHero).toHaveAttribute("alt", "Wilson Wong laughing into a microphone on stage");
+  await expect(homeHero).toHaveAttribute("src", /speaking-hero-laughing-2000\.jpg$/);
+  await expect(homeHero).toHaveAttribute("width", "2000");
+  await expect(homeHero).toHaveAttribute("height", "1333");
+  const homeCurrent = await homeHero.evaluate((img) => img.currentSrc);
+  expect(homeCurrent).toMatch(/speaking-hero-laughing-\d+\.webp$/);
+  await imagesOk(page);
+  await noSidewaysScroll(page);
+
+  await page.goto("/speaking.html");
+  await expect(page.locator("h1")).toHaveText("Talks that move people to act");
+  await expect(page.locator("#on-stage h2")).toHaveText("On stage");
+  await expect(page.locator("#on-stage img")).toHaveCount(8);
+  const speakingAlts = await page.locator("#on-stage img").evaluateAll((imgs) => imgs.map((img) => img.alt));
+  expect(speakingAlts).toEqual([
+    "Wilson Wong speaking into a microphone, seated on stage",
+    "Wilson Wong speaking into a microphone on stage",
+    "Wilson Wong speaking into a microphone and gesturing",
+    "Wilson Wong on stage, seen from the side",
+    "A full room listening as Wilson Wong speaks on stage",
+    "People in the audience listening",
+    "Audience members laughing",
+    "Audience members applauding"
+  ]);
+  for (const img of await page.locator("#on-stage img").all()) {
+    await expect(img).toHaveAttribute("loading", "lazy");
+    expect(await img.getAttribute("src")).toMatch(/\.jpg$/);
+    expect(await img.getAttribute("width")).toBeTruthy();
+    expect(await img.getAttribute("height")).toBeTruthy();
+  }
+  const sourceTypes = await page.locator("#on-stage picture source").evaluateAll((els) => els.map((el) => el.getAttribute("type")));
+  expect(sourceTypes).toEqual(Array(8).fill("image/webp"));
+  const speakingCurrent = await page.locator(".hero-bg img").evaluate((img) => img.currentSrc);
+  expect(speakingCurrent).toMatch(/speaking-hero-laughing-\d+\.webp$/);
+  await imagesOk(page);
+  await noSidewaysScroll(page);
+
+  await page.goto("/about.html");
+  const portrait = page.locator(".portrait img");
+  await expect(portrait).toHaveAttribute("alt", "Wilson Wong seated and smiling");
+  await expect(portrait).toHaveAttribute("src", /wilson-portrait-smiling-1000\.jpg$/);
+  await expect(portrait).toHaveAttribute("width", "1333");
+  await expect(portrait).toHaveAttribute("height", "2000");
+  const aboutCurrent = await portrait.evaluate((img) => img.currentSrc);
+  expect(aboutCurrent).toMatch(/wilson-portrait-smiling-\d+\.webp$/);
+  await imagesOk(page);
+  await noSidewaysScroll(page);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const href of ["/", "/speaking.html", "/about.html"]) {
+    await page.goto(href);
+    await imagesOk(page);
+    await noSidewaysScroll(page);
+  }
+});
+
 test("mobile menu opens on an inner page", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/coaching.html");
